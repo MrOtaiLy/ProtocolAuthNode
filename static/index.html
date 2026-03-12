@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Protocol | Node Interface</title>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+	<style>
+	:root {
+		--bg: #09090b;
+		--surface: #18181b;
+		--border: #27272a;
+		--text: #fafafa;
+		--muted: #a1a1aa;
+		--accent: #ffffff;
+		--error: #ef4444;
+		--error-bg: rgba(239, 68, 68, 0.1);
+		--danger: #ef4444;
+		--danger-bg: rgba(239, 68, 68, 0.1);
+	}
+	
+	* {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+		font-family: 'Inter', sans-serif;
+	}
+	
+	body {
+		background: var(--bg);
+		color: var(--text);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 100vh;
+		overflow: hidden;
+	}
+	
+	.container {
+		position: relative;
+		width: 100%;
+		max-width: 380px;
+		perspective: 1000px;
+	}
+	
+	.card {
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 12px;
+		padding: 40px;
+		box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+		transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+		position: absolute;
+		width: 100%;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%) translateY(20px);
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+	}
+	
+	.card.active {
+		transform: translate(-50%, -50%) translateY(0);
+		opacity: 1;
+		visibility: visible;
+		pointer-events: auto;
+	}
+	
+	h2 {
+		font-size: 13px;
+		text-transform: uppercase;
+		letter-spacing: 0.15em;
+		margin-bottom: 32px;
+		color: var(--text);
+		font-weight: 600;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	
+	.badge {
+		background: #27272a;
+		padding: 4px 8px;
+		border-radius: 4px;
+		font-size: 10px;
+		color: var(--muted);
+	}
+	
+	.field {
+		margin-bottom: 24px;
+		position: relative;
+	}
+	
+	label {
+		display: block;
+		font-size: 11px;
+		color: var(--muted);
+		margin-bottom: 8px;
+		font-weight: 500;
+	}
+	
+	input {
+		width: 100%;
+		background: transparent;
+		border: none;
+		border-bottom: 1px solid var(--border);
+		color: var(--text);
+		padding: 8px 0;
+		font-size: 14px;
+		outline: none;
+		transition: border-color 0.2s;
+	}
+	
+	input:focus {
+		border-bottom-color: var(--accent);
+	}
+	
+	button {
+		width: 100%;
+		background: var(--text);
+		color: var(--bg);
+		border: none;
+		border-radius: 6px;
+		padding: 14px;
+		font-size: 13px;
+		font-weight: 600;
+		cursor: pointer;
+		margin-top: 12px;
+		transition: all 0.2s;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	
+	button:hover {
+		background: #e4e4e7;
+		transform: translateY(-1px);
+	}
+	
+	button:disabled {
+		opacity: 0.7;
+		cursor: not-allowed;
+		transform: none;
+	}
+	
+	button.danger {
+		background: transparent;
+		color: var(--danger);
+		border: 1px solid var(--danger);
+		margin-top: 8px;
+	}
+	
+	button.danger:hover {
+		background: var(--danger-bg);
+		transform: translateY(-1px);
+	}
+	
+	.switch {
+		display: block;
+		text-align: center;
+		margin-top: 24px;
+		font-size: 12px;
+		color: var(--muted);
+		cursor: pointer;
+		transition: color 0.2s;
+	}
+	
+	.switch:hover {
+		color: var(--text);
+	}
+	
+	.error {
+		background: var(--error-bg);
+		color: var(--error);
+		font-size: 12px;
+		padding: 12px;
+		border-radius: 6px;
+		margin-bottom: 24px;
+		text-align: center;
+		border: 1px solid rgba(239, 68, 68, 0.2);
+		opacity: 0;
+		display: none;
+		transition: opacity 0.3s;
+	}
+	
+	.error.show {
+		display: block;
+		opacity: 1;
+	}
+	
+	.data-block {
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		padding: 16px;
+		margin-bottom: 24px;
+		background: #09090b;
+	}
+	
+	.data-row {
+		display: flex;
+		justify-content: space-between;
+		font-size: 13px;
+		margin-bottom: 12px;
+	}
+	
+	.data-row:last-child {
+		margin-bottom: 0;
+	}
+	
+	.data-row span:first-child {
+		color: var(--muted);
+	}
+	
+	.spinner {
+		border: 2px solid rgba(0, 0, 0, 0.1);
+		border-top-color: var(--bg);
+		border-radius: 50%;
+		width: 16px;
+		height: 16px;
+		animation: spin 0.8s linear infinite;
+		display: none;
+		margin-left: 8px;
+	}
+	
+	@keyframes spin {
+		100% {
+			transform: rotate(360deg);
+		}
+	}
+	
+	button.loading .spinner {
+		display: inline-block;
+	}
+	</style>
+</head>
+
+<body>
+	<div class="container">
+		<div id="login-v" class="card active">
+			<h2>Authentication <span class="badge">V1.0</span></h2>
+			<div id="login-err" class="error"></div>
+			<form id="f-login">
+				<div class="field">
+					<label>Username</label>
+					<input type="text" id="l-user" required autocomplete="username">
+				</div>
+				<div class="field">
+					<label>Password</label>
+					<input type="password" id="l-pass" required autocomplete="current-password">
+				</div>
+				<button type="submit" id="btn-login">Initialize Session
+					<div class="spinner"></div>
+				</button>
+			</form> <span class="switch" onclick="to('reg-v')">Create new identity</span> </div>
+		<div id="reg-v" class="card">
+			<h2>Registration <span class="badge">SECURE</span></h2>
+			<div id="reg-err" class="error"></div>
+			<form id="f-reg">
+				<div class="field">
+					<label>Username</label>
+					<input type="text" id="r-user" required autocomplete="off">
+				</div>
+				<div class="field">
+					<label>Email Address</label>
+					<input type="email" id="r-email" required autocomplete="email">
+				</div>
+				<div class="field">
+					<label>Password</label>
+					<input type="password" id="r-pass" required autocomplete="new-password">
+				</div>
+				<div class="field">
+					<label>Confirm Password</label>
+					<input type="password" id="r-conf" required autocomplete="new-password">
+				</div>
+				<button type="submit" id="btn-reg">Generate Identity
+					<div class="spinner"></div>
+				</button>
+			</form> <span class="switch" onclick="to('login-v')">Return to authentication</span> </div>
+		<div id="verify-v" class="card">
+			<h2>Verification <span class="badge">AWAIT</span></h2>
+			<div id="ver-err" class="error"></div>
+			<p style="font-size: 12px; color: var(--muted); margin-bottom: 24px; line-height: 1.5;">A secure transmission has been dispatched to your terminal. Enter the 8-digit sequence.</p>
+			<form id="f-ver">
+				<div class="field">
+					<input type="text" id="v-code" required style="text-align: center; letter-spacing: 0.7em; font-size: 18px; font-weight: 600;" maxlength="8" autocomplete="off">
+				</div>
+				<button type="submit" id="btn-ver">Verify Protocol
+					<div class="spinner"></div>
+				</button>
+			</form>
+		</div>
+		<div id="prof-v" class="card">
+			<h2>Active Profile <span class="badge" style="color: #10b981; background: rgba(16, 185, 129, 0.1);">ONLINE</span></h2>
+			<div class="data-block">
+				<div class="data-row"><span>Identity</span><span id="p-user" style="font-weight: 500;"></span></div>
+				<div class="data-row"><span>Comm Link</span><span id="p-mail" style="font-weight: 500;"></span></div>
+				<div class="data-row"><span>Clearance</span><span style="font-family: monospace;">Level 1</span></div>
+			</div>
+			<button onclick="logout()" id="btn-out" style="background: var(--surface); color: var(--text); border: 1px solid var(--border);">Terminate Session
+				<div class="spinner"></div>
+			</button>
+			<button onclick="deleteAccount()" class="danger" id="btn-delete">Delete Account
+				<div class="spinner"></div>
+			</button>
+		</div>
+	</div>
+	<script>
+	const API = '/api';
+	let cacheMail = '';
+
+	function to(id) {
+		document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+		document.querySelectorAll('.error').forEach(e => {
+			e.classList.remove('show');
+			e.textContent = '';
+		});
+		document.getElementById(id).classList.add('active');
+	}
+
+	function err(id, msg) {
+		const el = document.getElementById(id);
+		if(msg) {
+			el.textContent = msg;
+			el.classList.add('show');
+		} else {
+			el.classList.remove('show');
+		}
+	}
+	async function call(path, method, body, btnId) {
+		const btn = btnId ? document.getElementById(btnId) : null;
+		if(btn) {
+			btn.classList.add('loading');
+			btn.disabled = true;
+		}
+		try {
+			const res = await fetch(API + path, {
+				method,
+				credentials: 'same-origin',
+					headers: {
+						'Content-Type': 'application/json',
+						'X-Requested-With': 'XMLHttpRequest'
+					},
+					body: body ? JSON.stringify(body) : null
+			});
+			if(!res.ok) {
+				const e = await res.json().catch(() => ({
+					error: "Network/Protocol Error"
+				}));
+				throw new Error(e.error || e.message || "Unknown error occurred");
+			}
+			const contentType = res.headers.get("content-type");
+			if(contentType && contentType.includes("application/json")) {
+				return await res.json();
+			}
+			return null;
+		} finally {
+			if(btn) {
+				btn.classList.remove('loading');
+				btn.disabled = false;
+			}
+		}
+	}
+	document.getElementById('f-reg').onsubmit = async(e) => {
+		e.preventDefault();
+		err('reg-err', null);
+		try {
+			cacheMail = document.getElementById('r-email').value;
+			await call('/register', 'POST', {
+				username: document.getElementById('r-user').value,
+				email: cacheMail,
+				password: document.getElementById('r-pass').value,
+				confirm_password: document.getElementById('r-conf').value
+			}, 'btn-reg');
+			to('verify-v');
+			document.getElementById('f-reg').reset();
+		} catch(e) {
+			err('reg-err', e.message);
+		}
+	};
+	document.getElementById('f-ver').onsubmit = async(e) => {
+		e.preventDefault();
+		err('ver-err', null);
+		try {
+			await call('/verify', 'POST', {
+				email: cacheMail,
+				code: document.getElementById('v-code').value
+			}, 'btn-ver');
+			await loadData();
+			document.getElementById('f-ver').reset();
+		} catch(e) {
+			err('ver-err', e.message);
+		}
+	};
+	document.getElementById('f-login').onsubmit = async(e) => {
+		e.preventDefault();
+		err('login-err', null);
+		try {
+			await call('/login', 'POST', {
+				username: document.getElementById('l-user').value,
+				password: document.getElementById('l-pass').value
+			}, 'btn-login');
+			await loadData();
+			document.getElementById('f-login').reset();
+		} catch(e) {
+			err('login-err', e.message);
+		}
+	};
+	async function loadData() {
+		try {
+			const d = await call('/profile', 'GET', null);
+			document.getElementById('p-user').textContent = d.username;
+			document.getElementById('p-mail').textContent = d.email;
+			to('prof-v');
+		} catch(e) {
+			to('login-v');
+		}
+	}
+	async function logout() {
+		try {
+			await call('/logout', 'POST', null, 'btn-out');
+		} catch(e) {}
+		to('login-v');
+	}
+	async function deleteAccount() {
+		if(!confirm('Are you sure you want to delete your account? This action cannot be undone.')) return;
+		try {
+			await call('/account', 'DELETE', null, 'btn-delete');
+			to('login-v');
+		} catch(e) {
+			alert(e.message);
+		}
+	}
+	window.onload = loadData;
+	</script>
+</body>
+
+</html>

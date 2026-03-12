@@ -1,0 +1,23 @@
+[package]
+name = "secure_auth_protocol"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+axum = { version = "0.7.5", features = ["macros"] }
+axum-server = { version = "0.7.1", features = ["tls-rustls"] }
+tokio = { version = "1.38", features = ["full"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sqlx = { version = "0.7.4", features = ["runtime-tokio-rustls", "sqlite", "chrono"] }
+chrono = { version = "0.4.38", features = ["serde"] }
+jsonwebtoken = "9.3.0"
+argon2 = "0.5.3"
+rand = "0.8.5"
+tower-http = { version = "0.5.2", features = ["cors", "fs", "trace", "compression-gzip", "set-header", "limit"] }
+axum-extra = { version = "0.9.3", features = ["cookie"] }
+validator = { version = "0.18.1", features = ["derive"] }
+dotenvy = "0.15.7"
+tracing = "0.1.40"
+tracing-subscriber = { version = "0.3.18", features = ["env-filter"] }
+time = "0.3.36"
